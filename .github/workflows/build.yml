@@ -26,8 +26,7 @@ jobs:
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 34/' android/app/build.gradle
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/' android/app/build.gradle
           sed -i 's/mavenCentral()/google()\n        maven { url "https:\/\/maven-central.storage-download.googleapis.com\/maven2\/" }\n        mavenCentral()/g' android/build.gradle
-          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <uses-permission android:name="android.permission.WAKE_LOCK"\/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
-          sed -i 's/android:name=".MainActivity"/android:name="com.ryanheise.audioservice.AudioServiceActivity"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
           flutter pub get
       - name: Build 32-bit APK
         run: flutter build apk --release --target-platform android-arm --split-per-abi
