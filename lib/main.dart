@@ -1,17 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:just_audio_background/just_audio_background.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await JustAudioBackground.init(
-    androidNotificationChannelId: 'com.drivewave.app.channel.audio',
-    androidNotificationChannelName: 'DriveWave Playback',
-    androidNotificationOngoing: true,
-  );
   runApp(const DriveWaveApp());
 }
 
@@ -118,15 +112,7 @@ class _PlayerHomeState extends State<PlayerHome> {
     try {
       final manifest = await _yt.videos.streamsClient.getManifest(_currentId);
       final audioInfo = manifest.audioOnly.sortByBitrate().first;
-      final source = AudioSource.uri(
-        audioInfo.url,
-        tag: MediaItem(
-          id: _currentId,
-          title: _currentTitle,
-          artist: _currentAuthor,
-        ),
-      );
-      await _player.setAudioSource(source);
+      await _player.setUrl(audioInfo.url.toString());
       await _player.play();
     } catch (e) {
       if (mounted) {
