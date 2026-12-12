@@ -26,22 +26,13 @@ jobs:
 
       - name: Create Android Wrapper, Permissions & Icon
         run: |
-          # 1. إنشاء قالب أندرويد بالاسم الصحيح
           flutter create --platforms=android --org com.drivewave --project-name drive_wave .
-          
-          # 2. تعديل إصدارات SDK لتتوافق مع المكتبات
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 34/' android/app/build.gradle
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/' android/app/build.gradle
-          
-          # 3. إضافة مستودعات بديلة لتفادي حظر Maven
           sed -i 's/mavenCentral()/google()\n        maven { url "https:\/\/maven-central.storage-download.googleapis.com\/maven2\/" }\n        mavenCentral()/g' android/build.gradle
-          
-          # 4. إضافة صلاحيات الإنترنت في الـ AndroidManifest
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
-          
-          # 5. تثبيت المكتبات وتوليد الأيقونة من icon.png
           flutter pub get
-          dart run flutter_launcher_icons
+          if [ -f "icon.png" ]; then dart run flutter_launcher_icons; fi
 
       - name: Build 32-bit APK for Car Screen
         run: flutter build apk --release --target-platform android-arm --split-per-abi
