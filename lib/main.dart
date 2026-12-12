@@ -44,8 +44,8 @@ class _PlayerHomeState extends State<PlayerHome> {
   final YoutubeExplode _yt = YoutubeExplode();
   final TextEditingController _searchCtrl = TextEditingController();
 
-  List> _results = [];
-  List> _favorites = [];
+  List _results = [];
+  List _favorites = [];
   bool _loading = false;
   bool _showFavs = false;
   String _currentTitle = 'اختر أغنية للبدء';
@@ -62,13 +62,11 @@ class _PlayerHomeState extends State<PlayerHome> {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getStringList('favs') ?? [];
     setState(() {
-      _favorites = raw
-          .map((e) => Map<String, String>.from(jsonDecode(e)))
-          .toList();
+      _favorites = raw.map((e) => jsonDecode(e)).toList();
     });
   }
 
-  Future<void> _toggleFavorite(Map<String, String> item) async {
+  Future<void> _toggleFavorite(dynamic item) async {
     final prefs = await SharedPreferences.getInstance();
     final exists = _favorites.any((e) => e['id'] == item['id']);
     setState(() {
@@ -110,7 +108,7 @@ class _PlayerHomeState extends State<PlayerHome> {
     }
   }
 
-  Future<void> _playTrack(Map<String, String> track) async {
+  Future<void> _playTrack(dynamic track) async {
     setState(() {
       _loading = true;
       _currentTitle = track['title'] ?? '';
