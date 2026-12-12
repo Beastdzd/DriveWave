@@ -9,27 +9,43 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.24.5'
           channel: 'stable'
           cache: true
+
       - name: Setup Gradle Cache
         uses: gradle/actions/setup-gradle@v4
-      - name: Create Android Wrapper & Configure Permissions
+
+      - name: Create Android Wrapper, Permissions & Icon
         run: |
+          # 1. إنشاء قالب أندرويد بالاسم الصحيح
           flutter create --platforms=android --org com.drivewave --project-name drive_wave .
+          
+          # 2. تعديل إصدارات SDK لتتوافق مع المكتبات
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 34/' android/app/build.gradle
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/' android/app/build.gradle
+          
+          # 3. إضافة مستودعات بديلة لتفادي حظر Maven
           sed -i 's/mavenCentral()/google()\n        maven { url "https:\/\/maven-central.storage-download.googleapis.com\/maven2\/" }\n        mavenCentral()/g' android/build.gradle
+          
+          # 4. إضافة صلاحيات الإنترنت في الـ AndroidManifest
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
+          
+          # 5. تثبيت المكتبات وتوليد الأيقونة من icon.png
           flutter pub get
-      - name: Build 32-bit APK
+          dart run flutter_launcher_icons
+
+      - name: Build 32-bit APK for Car Screen
         run: flutter build apk --release --target-platform android-arm --split-per-abi
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
